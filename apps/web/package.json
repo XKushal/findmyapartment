@@ -14,7 +14,7 @@
     "@asteasolutions/zod-to-openapi": "^8.5.0",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
-    "next": "16.2.6",
+    "next": "16.5.0",
     "next-auth": "^5.0.0-beta.31",
     "prisma": "^6.19.3",
     "react": "19.2.4",
@@ -24,14 +24,21 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/swagger-ui-react": "^5.18.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.5.0",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.0",
+    "effect": "^3.22.1"
+  },
+  "engines": {
+    "node": ">=24.15.0"
   }
 }

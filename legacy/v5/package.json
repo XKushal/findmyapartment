@@ -9,8 +9,8 @@
   "author": "kushal singh",
   "license": "ISC",
   "dependencies": {
-    "ejs": "^2.6.1",
-    "express": "^4.16.4",
-    "mongoose": "^5.4.2"
+    "ejs": "^3.1.10",
+    "express": "^4.22.3",
+    "mongoose": "^6.13.13"
   }
 }

@@ -39,9 +39,11 @@ router.post("/login",passport.authenticate("local",
 });
 
 //logout route
-router.get("/logout",function(req, res) {
-    req.logout();//comes from package
-    res.redirect("/apartments")
+router.get("/logout", function(req, res, next) {
+    req.logout(function(err) {
+        if (err) return next(err);
+        res.redirect("/apartments")
+    });
 });
 //middleware
 function isLoggedIn(req, res, next){
