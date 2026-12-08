@@ -154,9 +154,11 @@ app.post("/login",passport.authenticate("local",
 });
 
 //logout
-app.get("/logout",function(req, res) {
-    req.logout();//comes from package
-    res.redirect("/apartments")
+app.get("/logout", function(req, res, next) {
+    req.logout(function(err) {
+        if (err) return next(err);
+        res.redirect("/apartments")
+    });
 });
 
 function isLoggedIn(req, res, next){

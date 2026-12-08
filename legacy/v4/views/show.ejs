@@ -1,4 +1,4 @@
-<% include partials/header %>
+<%- include("partials/header") %>
 <h1><%= apartments.name %> </h1>
 
 <img src = "<%= apartments.image %>">
@@ -10,4 +10,4 @@
         <strong><%= comment.author %></strong> - <%= comment.text %>
     </p>
 <% }) %>
-<% include partials/footer %>
+<%- include("partials/footer") %>

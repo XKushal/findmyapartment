@@ -45,3 +45,5 @@ Run the app locally and open [http://localhost:3000/api-docs](http://localhost:3
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+Production builds use `tsconfig.build.json` to type-check application code separately from test fixtures. `npm test` runs the Vitest regression suite; test fixtures remain visible to the editor TypeScript checker and currently have outstanding mock typing errors.

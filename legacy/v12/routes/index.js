@@ -40,10 +40,12 @@ router.post("/login",passport.authenticate("local",
 });
 
 //logout route
-router.get("/logout",function(req, res) {
-    req.logout();//comes from package
-    req.flash("success", "logged you out");
-    res.redirect("/apartments")
+router.get("/logout", function(req, res, next) {
+    req.logout(function(err) {
+        if (err) return next(err);
+        req.flash("success", "logged you out");
+        res.redirect("/apartments")
+    });
 });
 
 module.exports=router;

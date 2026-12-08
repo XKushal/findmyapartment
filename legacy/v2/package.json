@@ -9,8 +9,8 @@
   "author": "kushal singh",
   "license": "ISC",
   "dependencies": {
-    "body-parser": "^1.18.3",
-    "ejs": "^2.6.1",
-    "express": "^4.16.4"
+    "body-parser": "^1.20.9",
+    "ejs": "^3.1.10",
+    "express": "^4.22.3"
   }
 }
