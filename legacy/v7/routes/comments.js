@@ -1,45 +1,66 @@
-var express=require("express");
-var router = express.Router({mergeParams:true});
+const { queryResult, asyncHandler } = require("../db-helpers");
+var express = require("express");
+var router = express.Router({ mergeParams: true });
 var Apartments = require("../models/apartments");
 var Comment = require("../models/comment");
-//comments new 
-router.get("/new",isLoggedIn, function(req, res) {
+//comments new
+router.get(
+  "/new",
+  isLoggedIn,
+  asyncHandler(async function (req, res) {
     //find apartment by id
-    Apartments.findById(req.params.id, function(err, apartment){
-        if(err){
-            console.log(err);
-        }else{
-            res.render("comments/new",{apartment: apartment});
-        }
-    });
-});
+    {
+      const [err, apartment] = await queryResult(
+        Apartments.findById(req.params.id),
+      );
+
+      if (err) {
+        console.log(err);
+      } else {
+        res.render("comments/new", { apartment: apartment });
+      }
+    }
+  }),
+);
 
 //comments create
-router.post("/", isLoggedIn, function(req, res){
+router.post(
+  "/",
+  isLoggedIn,
+  asyncHandler(async function (req, res) {
     //look apartment by id
-    Apartments.findById(req.params.id,function(err, apartment) {
-        if(err){
+    {
+      const [err, apartment] = await queryResult(
+        Apartments.findById(req.params.id),
+      );
+
+      if (err) {
+        console.log(err);
+        res.redirect("/apartments");
+      } else {
+        {
+          const [err, comment] = await queryResult(
+            Comment.create(req.body.comment),
+          );
+
+          if (err) {
             console.log(err);
-            res.redirect("/apartments");
-        }else{
-            Comment.create(req.body.comment, function(err, comment){
-                if(err){
-                    console.log(err);
-                }else{
-                    apartment.comments.push(comment);
-                    apartment.save();
-                    res.redirect('/apartments/' + apartment._id);
-                }
-            });
+          } else {
+            apartment.comments.push(comment);
+            await apartment.save();
+            res.redirect("/apartments/" + apartment._id);
+          }
         }
-    });
-});
+      }
+    }
+  }),
+);
 
 //middleware
-function isLoggedIn(req, res, next){
-    if(req.isAuthenticated()){
-        return next();
-    }
-    res.redirect("/login");
+function isLoggedIn(req, res, next) {
+  if (req.isAuthenticated()) {
+    return next();
+  }
+  res.redirect("/login");
 }
-module.exports=router;
+module.exports = router;
