@@ -1,77 +1,125 @@
-var express=require("express");
-var router = express.Router({mergeParams:true});
+const { queryResult, asyncHandler } = require("../db-helpers");
+var express = require("express");
+var router = express.Router({ mergeParams: true });
 var Apartments = require("../models/apartments");
 var Comment = require("../models/comment");
 var middleware = require("../middleware");
 
-//comments new 
-router.get("/new",middleware.isLoggedIn, function(req, res) {
+//comments new
+router.get(
+  "/new",
+  middleware.isLoggedIn,
+  asyncHandler(async function (req, res) {
     //find apartment by id
-    Apartments.findById(req.params.id, function(err, apartment){
-        if(err){
-            console.log(err);
-        }else{
-            res.render("comments/new",{apartment: apartment});
-        }
-    });
-});
+    {
+      const [err, apartment] = await queryResult(
+        Apartments.findById(req.params.id),
+      );
+
+      if (err) {
+        console.log(err);
+      } else {
+        res.render("comments/new", { apartment: apartment });
+      }
+    }
+  }),
+);
 
 //comments create
-router.post("/", middleware.isLoggedIn, function(req, res){
+router.post(
+  "/",
+  middleware.isLoggedIn,
+  asyncHandler(async function (req, res) {
     //look apartment by id
-    Apartments.findById(req.params.id,function(err, apartment) {
-        if(err){
+    {
+      const [err, apartment] = await queryResult(
+        Apartments.findById(req.params.id),
+      );
+
+      if (err) {
+        console.log(err);
+        res.redirect("/apartments");
+      } else {
+        {
+          const [err, comment] = await queryResult(
+            Comment.create(req.body.comment),
+          );
+
+          if (err) {
             console.log(err);
-            res.redirect("/apartments");
-        }else{
-            Comment.create(req.body.comment, function(err, comment){
-                if(err){
-                    console.log(err);
-                }else{
-                    //add username and if to comment and save
-                    comment.author.id = req.user._id;
-                    comment.author.username = req.user.username;
-                    comment.save();
-                    apartment.comments.push(comment);
-                    apartment.save();
-                    res.redirect('/apartments/' + apartment._id);
-                }
-            });
+          } else {
+            //add username and if to comment and save
+            comment.author.id = req.user._id;
+            comment.author.username = req.user.username;
+            await comment.save();
+            apartment.comments.push(comment);
+            await apartment.save();
+            res.redirect("/apartments/" + apartment._id);
+          }
         }
-    });
-});
+      }
+    }
+  }),
+);
 
 //edit route
-router.get("/:comment_id/edit", middleware.checkCommentOwner, function(req, res){
-    Comment.findById(req.params.comment_id, function(err, foundComment) {
-        if(err){
-            res.redirect("back");
-        }else{
-             res.render("comments/edit",{apartment_id: req.params.id, comment: foundComment});
-        }
-    });
-});
+router.get(
+  "/:comment_id/edit",
+  middleware.checkCommentOwner,
+  asyncHandler(async function (req, res) {
+    {
+      const [err, foundComment] = await queryResult(
+        Comment.findById(req.params.comment_id),
+      );
+
+      if (err) {
+        res.redirect("back");
+      } else {
+        res.render("comments/edit", {
+          apartment_id: req.params.id,
+          comment: foundComment,
+        });
+      }
+    }
+  }),
+);
 
 //comment update
-router.put("/:comment_id",middleware.checkCommentOwner, function(req, res){
-    Comment.findByIdAndUpdate(req.params.comment_id, req.body.comment, function(err, updatedComment){
-        if(err){
-            res.redirect("back");
-        }else{
-            res.redirect("/apartments/" + req.params.id);
-        }
-    });
-});
+router.put(
+  "/:comment_id",
+  middleware.checkCommentOwner,
+  asyncHandler(async function (req, res) {
+    {
+      const [err, updatedComment] = await queryResult(
+        Comment.findByIdAndUpdate(req.params.comment_id, req.body.comment),
+      );
+
+      if (err) {
+        res.redirect("back");
+      } else {
+        res.redirect("/apartments/" + req.params.id);
+      }
+    }
+  }),
+);
 
 //comments destroy routes
-router.delete("/:comment_id",middleware.checkCommentOwner, function(req, res){
-   Comment.findByIdAndRemove(req.params.comment_id, function(err){
-       if(err){
-           res.redirect("back");
-       }else{
-           res.redirect("/apartments/" + req.params.id); //show page
-       }
-   });
-});
+router.delete(
+  "/:comment_id",
+  middleware.checkCommentOwner,
+  asyncHandler(async function (req, res) {
+    {
+      const [err] = await queryResult(
+        Comment.findByIdAndDelete(req.params.comment_id),
+      );
 
-module.exports=router;
+      if (err) {
+        res.redirect("back");
+      } else {
+        res.redirect("/apartments/" + req.params.id); //show page
+      }
+    }
+  }),
+);
+
+module.exports = router;

@@ -1,90 +1,137 @@
-var express=require("express");
+const { queryResult, asyncHandler } = require("../db-helpers");
+var express = require("express");
 var router = express.Router();
-var Apartments = require("../models/apartments")
+var Apartments = require("../models/apartments");
 var middleware = require("../middleware");
 
 //INDEX - show all apartments
-router.get("/", function(req, res){
+router.get(
+  "/",
+  asyncHandler(async function (req, res) {
     // Get all apartments from DB
-    Apartments.find({}, function(err, allApartments){
-       if(err){
-           console.log("Error Detected");
-           console.log(err);
-       } else {
-          res.render("apartments/index",{apartments:allApartments});
-       }
-    });
-});
+    {
+      const [err, allApartments] = await queryResult(Apartments.find({}));
+
+      if (err) {
+        console.log("Error Detected");
+        console.log(err);
+      } else {
+        res.render("apartments/index", { apartments: allApartments });
+      }
+    }
+  }),
+);
 
 //CREATE:Add new Apartments to DB
-router.post("/",middleware.isLoggedIn, function(req, res){
+router.post(
+  "/",
+  middleware.isLoggedIn,
+  asyncHandler(async function (req, res) {
     var name = req.body.name;
     var image = req.body.image;
     var description = req.body.description;
-    var author ={
-        id: req.user._id,
-        username: req.user.username
+    var author = {
+      id: req.user._id,
+      username: req.user.username,
     };
-    var newApartment = {name: name, image: image, description:description, author:author};
+    var newApartment = {
+      name: name,
+      image: image,
+      description: description,
+      author: author,
+    };
     //apartments.push(newApartment);
     //create a new apartment and save to DB
-    Apartments.create(newApartment, function(err, newApt){
-        if(err){
-            console.log("Error.");
-            console.log(err);
-        }else{
-            //redirect back to apartments
-            res.redirect("/apartments");
-        }
-    });
-});
+    {
+      const [err, newApt] = await queryResult(Apartments.create(newApartment));
+
+      if (err) {
+        console.log("Error.");
+        console.log(err);
+      } else {
+        //redirect back to apartments
+        res.redirect("/apartments");
+      }
+    }
+  }),
+);
 
 //NEW: show form to create new apartments
-router.get("/new",middleware.isLoggedIn, function(req, res) {
-    res.render("apartments/new");
+router.get("/new", middleware.isLoggedIn, function (req, res) {
+  res.render("apartments/new");
 });
 
 //SHOW: Shows the detail info about one apartment
-router.get("/:id", function(req, res) {
+router.get(
+  "/:id",
+  asyncHandler(async function (req, res) {
     //find the apartment with provoded id
-    Apartments.findById(req.params.id).populate("comments").exec(function(err, foundApt){
-        if(err || !foundApt){
-            req.flash("error","Apartment not found");
-            res.redirect("back");
-        }else{
-            //render show templete with that apartment
-            res.render("apartments/show", {apartments:foundApt});
-        }
-    });
-});
+    {
+      const [err, foundApt] = await queryResult(
+        Apartments.findById(req.params.id).populate("comments").exec(),
+      );
+
+      if (err || !foundApt) {
+        req.flash("error", "Apartment not found");
+        res.redirect("back");
+      } else {
+        //render show templete with that apartment
+        res.render("apartments/show", { apartments: foundApt });
+      }
+    }
+  }),
+);
 //edit apartment route
-router.get("/:id/edit", middleware.checkAptOwner, function(req, res){
-    Apartments.findById(req.params.id, function(err, foundApt){
-        res.render("apartments/edit",{apartments:foundApt});
-    });
-});
+router.get(
+  "/:id/edit",
+  middleware.checkAptOwner,
+  asyncHandler(async function (req, res) {
+    {
+      const [err, foundApt] = await queryResult(
+        Apartments.findById(req.params.id),
+      );
+
+      res.render("apartments/edit", { apartments: foundApt });
+    }
+  }),
+);
 
 //update apartments routes
-router.put("/:id", middleware.checkAptOwner, function(req, res){
-    Apartments.findByIdAndUpdate(req.params.id,req.body.apartments, function(err, updatedApartment){
-        if(err){
-            res.redirect("/apartments");
-        }else{
-            res.redirect("/apartments/"+req.params.id);
-        }
-    });
-});
+router.put(
+  "/:id",
+  middleware.checkAptOwner,
+  asyncHandler(async function (req, res) {
+    {
+      const [err, updatedApartment] = await queryResult(
+        Apartments.findByIdAndUpdate(req.params.id, req.body.apartments),
+      );
+
+      if (err) {
+        res.redirect("/apartments");
+      } else {
+        res.redirect("/apartments/" + req.params.id);
+      }
+    }
+  }),
+);
 
 //destroy apartments routes
-router.delete("/:id",middleware.checkAptOwner, function(req, res){
-    Apartments.findByIdAndRemove(req.params.id, function(err){
-        if(err){
-            res.redirect("/apartments");
-        }else{
-            res.redirect("/apartments");
-        }
-    });
-});
+router.delete(
+  "/:id",
+  middleware.checkAptOwner,
+  asyncHandler(async function (req, res) {
+    {
+      const [err] = await queryResult(
+        Apartments.findByIdAndDelete(req.params.id),
+      );
 
+      if (err) {
+        res.redirect("/apartments");
+      } else {
+        res.redirect("/apartments");
+      }
+    }
+  }),
+);
 
-module.exports=router;
+module.exports = router;
